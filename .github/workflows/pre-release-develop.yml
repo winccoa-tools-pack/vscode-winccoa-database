@@ -31,10 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: [pre-release]
     if: success()
-
     steps:
       - name: Success Notification
         run: |
-          echo "📦 Dev VSIX artifacts built successfully!"
+          echo "🧪 Dev pre-release ${{ needs.pre-release.outputs.tag }} created successfully!"
+          echo "📦 VSIX attached to the GitHub pre-release"
           echo "📝 Auto-generated from develop"
-          echo "🔗 Download from workflow run artifacts"
+          echo ""
+          echo "🔗 Pre-release URL: https://github.com/${{ github.repository }}/releases/tag/${{ needs.pre-release.outputs.tag }}"
