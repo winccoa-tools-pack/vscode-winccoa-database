@@ -4,122 +4,27 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would be merged, change nothing"
+        type: boolean
+        default: true
 
 permissions: {}
 
-concurrency:
-  group: upmerge-main-to-develop
-  cancel-in-progress: false
-
 jobs:
   upmerge:
-    name: Create/Update Upmerge PR
-    runs-on: ubuntu-latest
+    # The reusable workflow prefers REPO_ADMIN_TOKEN and falls back to the
+    # winccoa-tools-pack-bot app token (BOT_CLIENT_ID variable / BOT_PRIVATE_KEY secret).
+    # Pushes by the bot app do not start workflows (org .github issue 121).
     permissions:
       contents: write
       pull-requests: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Configure git identity
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Prepare upmerge branch
-        id: prep
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          UP_BRANCH="feature/upmerge-main-to-develop"
-          BASE_BRANCH="develop"
-
-          echo "up_branch=$UP_BRANCH" >> "$GITHUB_OUTPUT"
-          echo "base_branch=$BASE_BRANCH" >> "$GITHUB_OUTPUT"
-
-          # Ensure we have the latest refs
-          git fetch origin "+refs/heads/main:refs/remotes/origin/main"
-          git fetch origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH" || true
-          git fetch origin "+refs/heads/$UP_BRANCH:refs/remotes/origin/$UP_BRANCH" || true
-
-          if git show-ref --verify --quiet "refs/remotes/origin/$UP_BRANCH"; then
-            echo "Upmerge branch exists on origin: $UP_BRANCH"
-            git checkout -B "$UP_BRANCH" "origin/$UP_BRANCH"
-          else
-            echo "Creating upmerge branch from $BASE_BRANCH"
-            git checkout -B "$UP_BRANCH" "origin/$BASE_BRANCH"
-          fi
-
-          # Merge main into upmerge branch
-          if git merge --no-ff --no-edit "origin/main"; then
-            echo "had_conflicts=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "had_conflicts=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::Merge conflicts detected. Resolve conflicts in PR." 
-            # Keep the conflicted index for PR review
-          fi
-
-      - name: Push upmerge branch
-        shell: bash
-        run: |
-          set -euo pipefail
-          git push --force-with-lease origin "${{ steps.prep.outputs.up_branch }}"
-
-      - name: Create or update PR (draft if conflicts)
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const head = '${{ steps.prep.outputs.up_branch }}';
-            const base = '${{ steps.prep.outputs.base_branch }}';
-            const hadConflicts = '${{ steps.prep.outputs.had_conflicts }}' === 'true';
-
-            const title = 'chore: upmerge main to develop';
-            const body = [
-              'This PR keeps `develop` up to date with `main` by merging `main` into a dedicated upmerge branch.',
-              '',
-              hadConflicts
-                ? '**Merge conflicts were detected.** Please resolve them in this PR.'
-                : 'No merge conflicts detected.',
-            ].join('\n');
-
-            // Find existing open PR from head to base
-            const prs = await github.rest.pulls.list({
-              owner,
-              repo,
-              state: 'open',
-              head: `${owner}:${head}`,
-              base,
-              per_page: 20,
-            });
-
-            if (prs.data.length > 0) {
-              const pr = prs.data[0];
-              await github.rest.pulls.update({
-                owner,
-                repo,
-                pull_number: pr.number,
-                title,
-                body,
-                draft: hadConflicts ? true : pr.draft,
-              });
-              core.notice(`Updated PR #${pr.number} (${pr.html_url}).`);
-              return;
-            }
-
-            const created = await github.rest.pulls.create({
-              owner,
-              repo,
-              head,
-              base,
-              title,
-              body,
-              draft: hadConflicts,
-            });
-            core.notice(`Created PR #${created.data.number} (${created.data.html_url}).`);
+      issues: write
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-gitflow-upmerge.yml@main
+    secrets: inherit
+    with:
+      # Merge commit (not squash) keeps main's history reachable from develop.
+      auto_merge_method: MERGE
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

@@ -26,11 +26,19 @@ jobs:
       build_command: "npm run compile && npm run compile:tests"
       enable_coverage: true
       enable_xvfb: true
-      # TODO: Re-enable once the Docker image ships Node >=24.
-      # Tracked in: https://github.com/winccoa-tools-pack/vscode-winccoa-database/issues/64
-      # See: https://github.com/winccoa-tools-pack/vscode-winccoa-database/actions/runs/23864359925/job/69579695678
+      # The WinCC OA Docker integration tests are disabled until a working Docker setup exists (winccoa-tools-pack/.github#117).
       enable_integration_tests: false
-      integration_test_command: "xvfb-run -a npx --no-install vscode-test --label integrationTests"
-      fixture_config_path: "./src/test/fixtures/projects/runnable/config/config"
     secrets: inherit
 
+  # Integration tests are manual until a working Docker setup exists.
+  # This job only reminds PR authors; it never fails the pipeline.
+  limited-tests-notice:
+    name: Limited tests notice
+    needs: [ci-cd]
+    if: ${{ needs.ci-cd.result == 'success' }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-limited-tests-notice.yml@main
+    with:
+      integration_command: npm run test:integration
