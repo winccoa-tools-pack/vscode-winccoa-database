@@ -2,7 +2,7 @@
     "name": "vscode-winccoa-database",
     "displayName": "WinCC OA Database Explorer",
     "description": "Browse and edit WinCC OA datapoint types and datapoints directly from VS Code",
-    "version": "0.2.0",
+    "version": "0.1.2",
     "publisher": "winccoa-tools-pack",
     "author": "winccoa-tools-pack",
     "license": "MIT",
