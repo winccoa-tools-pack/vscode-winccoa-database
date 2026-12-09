@@ -2,7 +2,7 @@
     "name": "vscode-winccoa-database",
     "displayName": "WinCC OA Database Explorer",
     "description": "Browse and edit WinCC OA datapoint types and datapoints directly from VS Code",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "publisher": "winccoa-tools-pack",
     "author": "winccoa-tools-pack",
     "license": "MIT",
@@ -31,7 +31,7 @@
     },
     "homepage": "https://github.com/winccoa-tools-pack/vscode-winccoa-database#readme",
     "engines": {
-        "vscode": "^1.110.0"
+        "vscode": "^1.118.0"
     },
     "main": "./dist/extension.js",
     "activationEvents": [
@@ -63,6 +63,11 @@
                 "category": "WinCC OA Database"
             },
             {
+                "command": "winccoa-database.toggleInternalDpts",
+                "title": "Toggle Internal Datapoint Visibility",
+                "category": "WinCC OA Database"
+            },
+            {
                 "command": "winccoa-database.openConfigEditor",
                 "title": "Open Config Editor",
                 "category": "WinCC OA Database"
@@ -70,6 +75,12 @@
             {
                 "command": "winccoa-database.selectProject",
                 "title": "Select WinCC OA Project",
+                "category": "WinCC OA Database"
+            },
+            {
+                "command": "winccoa-database.copyDpName",
+                "title": "Copy DP Name",
+                "icon": "$(copy)",
                 "category": "WinCC OA Database"
             },
             {
@@ -100,6 +111,18 @@
                 "command": "winccoa-database.editDpType",
                 "title": "Edit Datapoint Type",
                 "icon": "$(edit)",
+                "category": "WinCC OA Database"
+            },
+            {
+                "command": "winccoa-database.copyCtrlPath",
+                "title": "Copy CTRL Path",
+                "icon": "$(copy)",
+                "category": "WinCC OA Database"
+            },
+            {
+                "command": "winccoa-database.openConfigDocs",
+                "title": "Open Config Documentation",
+                "icon": "$(book)",
                 "category": "WinCC OA Database"
             }
         ],
@@ -136,6 +159,46 @@
                     "command": "winccoa-database.deleteDpType",
                     "when": "view == winccoa-database.dptView && viewItem == dpt",
                     "group": "2_delete"
+                },
+                {
+                    "command": "winccoa-database.copyDpName",
+                    "when": "view == winccoa-database.dptView && viewItem == dp",
+                    "group": "9_cutcopypaste@1"
+                },
+                {
+                    "command": "winccoa-database.copyDpName",
+                    "when": "view == winccoa-database.dptView && viewItem == dpElement",
+                    "group": "9_cutcopypaste@1"
+                },
+                {
+                    "command": "winccoa-database.openConfigEditor",
+                    "when": "view == winccoa-database.dptView && viewItem == config",
+                    "group": "1_edit"
+                },
+                {
+                    "command": "winccoa-database.copyCtrlPath",
+                    "when": "view == winccoa-database.dptView && viewItem == config",
+                    "group": "9_cutcopypaste@1"
+                },
+                {
+                    "command": "winccoa-database.openConfigDocs",
+                    "when": "view == winccoa-database.dptView && viewItem == config",
+                    "group": "z_docs"
+                },
+                {
+                    "command": "winccoa-database.copyCtrlPath",
+                    "when": "view == winccoa-database.dptView && viewItem == configAttribute",
+                    "group": "9_cutcopypaste@1"
+                },
+                {
+                    "command": "winccoa-database.openConfigDocs",
+                    "when": "view == winccoa-database.dptView && viewItem == configAttribute",
+                    "group": "z_docs"
+                },
+                {
+                    "command": "winccoa-database.openConfigEditor",
+                    "when": "view == winccoa-database.dptView && viewItem == configAttribute",
+                    "group": "1_edit"
                 }
             ],
             "commandPalette": [
@@ -158,6 +221,10 @@
                 {
                     "command": "winccoa-database.editDpType",
                     "when": "false"
+                },
+                {
+                    "command": "winccoa-database.toggleInternalDpts",
+                    "when": "false"
                 }
             ]
         },
@@ -174,28 +241,29 @@
     },
     "extensionDependencies": [],
     "devDependencies": {
-        "@electron/rebuild": "^4.0.3",
+        "@electron/rebuild": "^4.0.4",
+        "prebuild-install": "^7.1.3",
         "@eslint/js": "^9.39.2",
         "@types/better-sqlite3": "^7.6.12",
         "@types/mocha": "^10.0.10",
-        "@types/node": "^20.11.0",
-        "@types/vscode": "^1.110.0",
+        "@types/node": "^25.9.3",
+        "@types/vscode": "^1.120.0",
         "@vscode/test-cli": "^0.0.12",
         "@vscode/test-electron": "^2.5.2",
-        "@vscode/vsce": "^3.7.1",
+        "@vscode/vsce": "^3.9.1",
         "copyfiles": "^2.4.1",
-        "eslint": "^10.1.0",
+        "eslint": "^10.6.0",
         "glob": "^13.0.0",
-        "markdownlint-cli": "^0.48.0",
-        "mocha": "^11.7.5",
-        "prettier": "^3.8.1",
+        "markdownlint-cli": "^0.50.0",
+        "mocha": "^11.7.6",
+        "prettier": "^3.9.1",
         "source-map": "^0.8.0-beta.0",
-        "ts-loader": "^9.5.1",
-        "tsx": "^4.21.0",
-        "typescript": "^5.3.0",
-        "typescript-eslint": "^8.57.2",
-        "webpack": "^5.105.4",
-        "webpack-cli": "^5.1.4"
+        "ts-loader": "^9.6.0",
+        "tsx": "^4.22.4",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.59.1",
+        "webpack": "^5.108.1",
+        "webpack-cli": "^7.1.0"
     },
     "scripts": {
         "vscode:prepublish": "npm run compile",
@@ -234,7 +302,7 @@
         "style-check": "npm run format:check && npm run lint"
     },
     "dependencies": {
-        "better-sqlite3": "^12.6.2"
+        "better-sqlite3": "^12.9.0"
     },
     "overrides": {
         "diff": "^8.0.4",
