@@ -15,4 +15,5 @@ permissions:
 
 jobs:
   label:
-    uses: winccoa-tools-pack/.github/.github/workflows/reusable-label-activities-check.yml@main
+    uses: winccoa-tools-pack/.github/.github/workflows/reusable-label-activities-check-v2.yml@v1.0.0
+    secrets: inherit
